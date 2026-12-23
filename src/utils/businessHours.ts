@@ -23,19 +23,28 @@ function formatDays(positions: readonly number[]): string {
 
 const trimHour = (time: string) => time.replace(/^0(?=\d:)/, "");
 
+const findOpenHours = (businessHours: readonly BusinessHours[], dayOfWeek: number) =>
+  businessHours.find((h) => h.dayOfWeek === dayOfWeek && !h.isHoliday);
+
+/** "火曜定休", or null when no weekday is a regular closing day. */
+export function formatClosedDays(
+  businessHours: readonly BusinessHours[]
+): string | null {
+  const closed = DAYS_FROM_MONDAY.flatMap((dayOfWeek, position) =>
+    findOpenHours(businessHours, dayOfWeek) ? [] : [position]
+  );
+  return closed.length > 0 ? `${formatDays(closed)}曜定休` : null;
+}
+
 /** One line per distinct opening time, then the regular closing days. */
 export function formatBusinessHours(
   businessHours: readonly BusinessHours[]
 ): readonly string[] {
   const open: { readonly label: string; readonly positions: number[] }[] = [];
-  const closed: number[] = [];
 
   DAYS_FROM_MONDAY.forEach((dayOfWeek, position) => {
-    const hours = businessHours.find((h) => h.dayOfWeek === dayOfWeek);
-    if (!hours || hours.isHoliday) {
-      closed.push(position);
-      return;
-    }
+    const hours = findOpenHours(businessHours, dayOfWeek);
+    if (!hours) return;
     const label = `${trimHour(hours.startTime)}–${trimHour(hours.endTime)}`;
     const group = open.find((g) => g.label === label);
     if (group) group.positions.push(position);
@@ -43,5 +52,6 @@ export function formatBusinessHours(
   });
 
   const lines = open.map((g) => `${formatDays(g.positions)}　${g.label}`);
-  return closed.length > 0 ? [...lines, `${formatDays(closed)}曜定休`] : lines;
+  const closedDays = formatClosedDays(businessHours);
+  return closedDays ? [...lines, closedDays] : lines;
 }

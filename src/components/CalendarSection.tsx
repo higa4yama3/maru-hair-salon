@@ -6,6 +6,7 @@ import {
   MIN_ADVANCE_HOURS,
   SPECIAL_DATES,
 } from "../constants/schedule";
+import { formatClosedDays } from "../utils/businessHours";
 import { DAY_NAMES, formatDateLabel } from "../utils/formatDate";
 
 interface CalendarSectionProps {
@@ -54,6 +55,12 @@ export const CalendarSection = memo(function CalendarSection({
   }, []);
 
   const isMenuUnselected = totalDuration === 0;
+  const bookingRules = [
+    formatClosedDays(businessHours),
+    `受付は${MIN_ADVANCE_HOURS}時間前まで`,
+  ]
+    .filter(Boolean)
+    .join("、");
 
   return (
     <section id="calendar" className="calendar" aria-labelledby="calendar-heading">
@@ -84,7 +91,7 @@ export const CalendarSection = memo(function CalendarSection({
       <p className="calendar-note">
         {isMenuUnselected
           ? "先にメニューを選ぶと、空きのある日がわかります"
-          : `白い丸が空きのある日です。火曜定休、受付は${MIN_ADVANCE_HOURS}時間前まで`}
+          : `白い丸が空きのある日です。${bookingRules}`}
       </p>
 
       <div

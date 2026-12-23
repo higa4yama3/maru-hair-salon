@@ -47,6 +47,7 @@ All booking state lives in `App.tsx` and is passed down via props. No Context AP
 
 - **Menu items** (`src/constants/menu.ts`): 10 services across 5 categories (CUT, COLOR, PERM, TREATMENT, OTHER)
 - **Availability** (`src/utils/availability.ts`): Duration-based slot calculation — `getAvailableSlots` / `hasAnySlot` use bookings, blocked slots, business hours, and the current time (`MIN_ADVANCE_HOURS` cutoff). Demo data in `src/constants/demoBookings.ts`
+- **Business hours** (`src/constants/schedule.ts`): the only place hours and closing days are written. UI text is built from it with `formatBusinessHours` / `formatClosedDays` (`src/utils/businessHours.ts`)
 - **Phone validation** (`src/utils/validation.ts`): `normalizeCustomer` trims text and converts full-width digits, then the Zod schema checks for 11 digits (0X0 numbers, X = 5–9) or 10 digits (others)
 
 ### CI/CD

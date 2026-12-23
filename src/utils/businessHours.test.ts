@@ -1,4 +1,4 @@
-import { formatBusinessHours } from "./businessHours";
+import { formatBusinessHours, formatClosedDays } from "./businessHours";
 import { DEFAULT_BUSINESS_HOURS } from "../constants/schedule";
 
 describe("formatBusinessHours", () => {
@@ -22,5 +22,19 @@ describe("formatBusinessHours", () => {
       "月〜金　10:00–19:00",
       "土・日　10:00–17:00",
     ]);
+  });
+});
+
+describe("formatClosedDays", () => {
+  const closedOn = (...days: number[]) =>
+    DEFAULT_BUSINESS_HOURS.map((h) => ({ ...h, isHoliday: days.includes(h.dayOfWeek) }));
+
+  it("names the regular closing days of the schedule", () => {
+    expect(formatClosedDays(DEFAULT_BUSINESS_HOURS)).toBe("火曜定休");
+    expect(formatClosedDays(closedOn(1, 2))).toBe("月・火曜定休");
+  });
+
+  it("returns null when there are none", () => {
+    expect(formatClosedDays(closedOn())).toBeNull();
   });
 });
