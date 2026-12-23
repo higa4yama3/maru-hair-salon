@@ -1,4 +1,5 @@
 import type { Booking, BlockedSlot } from "../types";
+import { MAX_ADVANCE_MONTHS } from "./schedule";
 
 function formatDate(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -92,12 +93,18 @@ export function getDemoBlockedSlots(): BlockedSlot[] {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
+  // Through the last day the calendar can show
+  const lastDay = new Date(
+    today.getFullYear(),
+    today.getMonth() + MAX_ADVANCE_MONTHS + 1,
+    0
+  );
   const lunchBlocks: BlockedSlot[] = [];
-  for (let i = 0; i < 60; i++) {
-    const d = addDays(today, i);
+  for (let d = today; d <= lastDay; d = addDays(d, 1)) {
+    const date = formatDate(d);
     lunchBlocks.push({
-      id: `demo-lunch-${i}`,
-      date: formatDate(d),
+      id: `demo-lunch-${date}`,
+      date,
       startTime: "13:00",
       endTime: "14:00",
       reason: "昼休憩",
