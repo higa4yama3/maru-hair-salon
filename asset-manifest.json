@@ -1,10 +1,10 @@
 {
   "files": {
-    "main.js": "/maru-hair-salon/static/js/main.ddc52c70.js",
+    "main.js": "/maru-hair-salon/static/js/main.b90cf5f4.js",
     "index.html": "/maru-hair-salon/index.html",
-    "main.ddc52c70.js.map": "/maru-hair-salon/static/js/main.ddc52c70.js.map"
+    "main.b90cf5f4.js.map": "/maru-hair-salon/static/js/main.b90cf5f4.js.map"
   },
   "entrypoints": [
-    "static/js/main.ddc52c70.js"
+    "static/js/main.b90cf5f4.js"
   ]
 }
