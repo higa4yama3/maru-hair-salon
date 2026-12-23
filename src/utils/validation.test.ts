@@ -1,4 +1,9 @@
-import { validateCustomer, hasValidationErrors, customerSchema } from "./validation";
+import {
+  validateCustomer,
+  hasValidationErrors,
+  customerSchema,
+  normalizeCustomer,
+} from "./validation";
 import { CustomerInfo } from "../types";
 
 describe("customerSchema", () => {
@@ -87,6 +92,47 @@ describe("validateCustomer", () => {
   it("returns only first error per field", () => {
     const errors = validateCustomer({ ...validCustomer, name: "" });
     expect(typeof errors.name).toBe("string");
+  });
+});
+
+describe("input normalization", () => {
+  const phoneError = (phone: string) =>
+    validateCustomer({ name: "山田", phone, note: "" }).phone;
+
+  it.each(["   ", "　　"])("rejects a name of only spaces: %j", (name) => {
+    expect(validateCustomer({ name, phone: "09012345678", note: "" }).name).toBe(
+      "お名前を入力してください"
+    );
+  });
+
+  it.each([
+    "０９０１２３４５６７８",
+    "090 1234 5678",
+    "０９０ー１２３４ー５６７８",
+    "（03）1234-5678",
+    "0120-000-000",
+    "0800-123-4567",
+    "050-1234-5678",
+    "0466-12-3456",
+  ])("accepts %s", (phone) => {
+    expect(phoneError(phone)).toBeUndefined();
+  });
+
+  it.each(["012345", "090-1234-567", "03-1234-56789", "1234567890", "090-1234-567a"])(
+    "rejects %s",
+    (phone) => {
+      expect(phoneError(phone)).toBe("電話番号の形式が正しくありません");
+    }
+  );
+
+  it("trims text and converts the phone number to half width", () => {
+    expect(
+      normalizeCustomer({
+        name: " 山田　太郎　",
+        phone: "０９０（１２３４）５６７８ ",
+        note: " ",
+      })
+    ).toEqual({ name: "山田　太郎", phone: "090-1234-5678", note: "" });
   });
 });
 

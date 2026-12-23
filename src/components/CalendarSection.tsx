@@ -8,7 +8,7 @@ import {
   minutesToTime,
 } from "../utils/availability";
 import { useInView } from "../hooks/useInView";
-import { MAX_ADVANCE_MONTHS } from "../constants/schedule";
+import { MAX_ADVANCE_MONTHS, MIN_ADVANCE_HOURS } from "../constants/schedule";
 import { DAY_NAMES, formatDateLabel } from "../utils/formatDate";
 
 interface CalendarSectionProps {
@@ -73,17 +73,19 @@ export const CalendarSection = memo(function CalendarSection({
     return result;
   }, [year, month]);
 
-  const slots = useMemo(() => {
-    if (!selectedDate || totalDuration <= 0) return [];
-    return getAvailableSlots(
-      selectedDate,
-      totalDuration,
-      bookings,
-      blockedSlots,
-      businessHours,
-      SPECIAL_DATES
-    );
-  }, [selectedDate, totalDuration, bookings, blockedSlots, businessHours]);
+  // Read the clock on every render so a page left open drops expired slots
+  const now = new Date();
+  const slots = selectedDate
+    ? getAvailableSlots(
+        selectedDate,
+        totalDuration,
+        bookings,
+        blockedSlots,
+        businessHours,
+        SPECIAL_DATES,
+        now
+      )
+    : [];
 
   const prevMonth = useCallback(() => {
     if (!canPrevMonth) return;
@@ -134,7 +136,7 @@ export const CalendarSection = memo(function CalendarSection({
       </h2>
       <div className="section-accent-line" aria-hidden="true" />
       <p style={{ fontSize: 14, color: "var(--wood-light)", marginTop: 16 }}>
-        ご希望の日時をお選びください
+        ご希望の日時をお選びください（受付は{MIN_ADVANCE_HOURS}時間前まで）
       </p>
 
       {isMenuUnselected && (
@@ -242,7 +244,8 @@ export const CalendarSection = memo(function CalendarSection({
                   bookings,
                   blockedSlots,
                   businessHours,
-                  SPECIAL_DATES
+                  SPECIAL_DATES,
+                  now
                 );
               const isSelected = selectedDate === dateStr;
               const isClickable =

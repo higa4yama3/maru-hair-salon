@@ -1,7 +1,10 @@
 import { memo } from "react";
+import { DEFAULT_BUSINESS_HOURS } from "../constants/schedule";
 import { useInView } from "../hooks/useInView";
+import { formatBusinessHours } from "../utils/businessHours";
 
 const CURRENT_YEAR = new Date().getFullYear();
+const HOURS_LINES = formatBusinessHours(DEFAULT_BUSINESS_HOURS);
 
 export const Footer = memo(function Footer() {
   const { ref, isInView } = useInView({ threshold: 0.08 });
@@ -119,11 +122,11 @@ export const Footer = memo(function Footer() {
             aria-hidden="true"
           />
           <p style={{ fontSize: 13, opacity: 0.6, lineHeight: 2.1 }}>
-            月・水〜金　10:00–20:00
-            <br />
-            土・日・祝　10:00–19:00
-            <br />
-            火曜定休
+            {HOURS_LINES.map((line) => (
+              <span key={line} style={{ display: "block" }}>
+                {line}
+              </span>
+            ))}
           </p>
         </div>
         <div>

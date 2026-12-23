@@ -1,14 +1,20 @@
 import type { Booking, BlockedSlot, BusinessHours, SpecialDate } from "../types";
-import { SLOT_INTERVAL_MINUTES, BUFFER_MINUTES } from "../constants/schedule";
+import {
+  SLOT_INTERVAL_MINUTES,
+  BUFFER_MINUTES,
+  MIN_ADVANCE_HOURS,
+} from "../constants/schedule";
 
 export interface AvailabilityConfig {
   readonly slotIntervalMinutes: number;
   readonly bufferMinutes: number;
+  readonly minAdvanceHours: number;
 }
 
 const DEFAULT_CONFIG: AvailabilityConfig = {
   slotIntervalMinutes: SLOT_INTERVAL_MINUTES,
   bufferMinutes: BUFFER_MINUTES,
+  minAdvanceHours: MIN_ADVANCE_HOURS,
 };
 
 export function timeToMinutes(time: string): number {
@@ -31,9 +37,9 @@ export function isOverlapping(
   return a1 < b2 && b1 < a2;
 }
 
-function getDayOfWeek(dateStr: string): number {
+function toLocalDate(dateStr: string, minutes = 0): Date {
   const [y, m, d] = dateStr.split("-").map(Number);
-  return new Date(y!, m! - 1, d!).getDay();
+  return new Date(y!, m! - 1, d!, 0, minutes);
 }
 
 export function getBusinessHoursForDate(
@@ -49,7 +55,7 @@ export function getBusinessHoursForDate(
     return { start: special.startTime, end: special.endTime };
   }
 
-  const dow = getDayOfWeek(date);
+  const dow = toLocalDate(date).getDay();
   const bh = businessHours.find((h) => h.dayOfWeek === dow);
   if (!bh || bh.isHoliday) {
     return null;
@@ -80,6 +86,7 @@ export function getAvailableSlots(
   blockedSlots: readonly BlockedSlot[],
   businessHours: readonly BusinessHours[],
   specialDates: readonly SpecialDate[],
+  now: Date,
   config: AvailabilityConfig = DEFAULT_CONFIG
 ): readonly string[] {
   const hours = getBusinessHoursForDate(date, businessHours, specialDates);
@@ -94,7 +101,8 @@ export function getAvailableSlots(
     return [];
   }
 
-  const { slotIntervalMinutes, bufferMinutes } = config;
+  const { slotIntervalMinutes, bufferMinutes, minAdvanceHours } = config;
+  const earliestStart = now.getTime() + minAdvanceHours * 60 * 60 * 1000;
   const dayBookings = getConfirmedBookingsForDate(date, bookings);
   const dayBlocks = getBlockedSlotsForDate(date, blockedSlots);
 
@@ -105,6 +113,8 @@ export function getAvailableSlots(
 
   const result: string[] = [];
   for (let slotStart = startMin; slotStart <= lastStartMin; slotStart += slotIntervalMinutes) {
+    if (toLocalDate(date, slotStart).getTime() < earliestStart) continue;
+
     const slotEnd = slotStart + totalDuration;
 
     const conflictsWithBooking = dayBookings.some((b) => {
@@ -133,6 +143,7 @@ export function hasAnySlot(
   blockedSlots: readonly BlockedSlot[],
   businessHours: readonly BusinessHours[],
   specialDates: readonly SpecialDate[],
+  now: Date,
   config: AvailabilityConfig = DEFAULT_CONFIG
 ): boolean {
   const slots = getAvailableSlots(
@@ -142,6 +153,7 @@ export function hasAnySlot(
     blockedSlots,
     businessHours,
     specialDates,
+    now,
     config
   );
   return slots.length > 0;

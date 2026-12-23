@@ -103,15 +103,13 @@ export const CompletedModal = memo(function CompletedModal({
             lineHeight: 1.9,
           }}
         >
-          確認のSMSをお送りしました。
-          <br />
           当日お会いできることを楽しみにしています。
         </p>
         <p
           className="mono"
           style={{ fontSize: 11, color: "var(--warm-gray)", marginTop: 24 }}
         >
-          ※ デモサイトのため実際の送信は行われません
+          ※ デモサイトのため、実際の予約は行われません
         </p>
         <motion.button
           className="btn-primary"

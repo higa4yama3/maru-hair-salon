@@ -72,7 +72,8 @@ The slot calculation engine in `src/utils/availability.ts` determines bookable t
 3. Generate candidate slots at 30-minute intervals within business hours
 4. Filter out slots that overlap with existing bookings (including 15-minute buffers)
 5. Filter out slots that overlap with blocked time ranges
-6. Return remaining available slots
+6. Filter out slots starting less than 4 hours from now
+7. Return remaining available slots
 
 ## CI/CD
 

@@ -1,7 +1,18 @@
 import { useState, useCallback, useMemo } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
-import { MenuItem, CustomerInfo, CustomerErrors, BookingData } from "./types";
-import { validateCustomer, hasValidationErrors } from "./utils/validation";
+import {
+  Booking,
+  MenuItem,
+  CustomerInfo,
+  CustomerErrors,
+  BookingData,
+} from "./types";
+import { createBooking } from "./utils/booking";
+import {
+  validateCustomer,
+  hasValidationErrors,
+  normalizeCustomer,
+} from "./utils/validation";
 import { STYLISTS } from "./constants/stylists";
 import { getDemoBookings } from "./constants/demoBookings";
 import { getDemoBlockedSlots } from "./constants/demoBookings";
@@ -34,7 +45,9 @@ export default function App() {
   const [showCompleted, setShowCompleted] = useState(false);
   const [currentView, setCurrentView] = useState("home");
 
-  const [bookings] = useState(() => getDemoBookings());
+  const [bookings, setBookings] = useState<readonly Booking[]>(() =>
+    getDemoBookings()
+  );
   const [blockedSlots] = useState(() => getDemoBlockedSlots());
 
   const totalDuration = useMemo(
@@ -52,16 +65,23 @@ export default function App() {
     setSelectedTime(null);
   }, []);
 
-  const navigate = useCallback((target: string) => {
-    setCurrentView(target);
-    if (target === "home") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (target === "reserve") {
-      document.getElementById("calendar")?.scrollIntoView({ behavior: "smooth" });
-    } else {
-      document.getElementById(target)?.scrollIntoView({ behavior: "smooth" });
-    }
-  }, []);
+  const hasMenu = menuItems.length > 0;
+
+  const navigate = useCallback(
+    (target: string) => {
+      // No date is selectable until a menu is chosen, so booking starts there
+      const view = target === "reserve" && !hasMenu ? "menu" : target;
+      setCurrentView(view);
+      if (view === "home") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      document
+        .getElementById(view === "reserve" ? "calendar" : view)
+        ?.scrollIntoView({ behavior: "smooth" });
+    },
+    [hasMenu]
+  );
 
   const handleDateSelect = useCallback((d: string) => {
     setSelectedDate(d);
@@ -82,13 +102,31 @@ export default function App() {
         ?.focus();
       return;
     }
+    setCustomer(normalizeCustomer(customer));
     setShowConfirm(true);
   }, [customer]);
 
+  const bookingData: BookingData = useMemo(
+    () => ({
+      stylist: STYLISTS[0] ?? null,
+      menuItems,
+      date: selectedDate,
+      time: selectedTime,
+      customer,
+    }),
+    [menuItems, selectedDate, selectedTime, customer]
+  );
+
   const handleConfirm = useCallback(() => {
+    const booking = createBooking(bookingData);
+    if (!booking) return;
+    // The modal stays clickable while it fades out; ignore a second click
+    setBookings((prev) =>
+      prev.some((b) => b.id === booking.id) ? prev : [...prev, booking]
+    );
     setShowConfirm(false);
     setShowCompleted(true);
-  }, []);
+  }, [bookingData]);
 
   const handleCloseConfirm = useCallback(() => {
     setShowConfirm(false);
@@ -112,17 +150,6 @@ export default function App() {
       Boolean(customer.name) &&
       Boolean(customer.phone),
     [menuItems, selectedDate, selectedTime, customer.name, customer.phone]
-  );
-
-  const bookingData: BookingData = useMemo(
-    () => ({
-      stylist: STYLISTS[0] ?? null,
-      menuItems,
-      date: selectedDate,
-      time: selectedTime,
-      customer,
-    }),
-    [menuItems, selectedDate, selectedTime, customer]
   );
 
   return (

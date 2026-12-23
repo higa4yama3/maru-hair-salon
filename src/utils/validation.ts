@@ -1,7 +1,27 @@
 import { z } from "zod";
 import { CustomerInfo, CustomerErrors } from "../types";
 
-const PHONE_REGEX = /^0\d{1,4}-?\d{1,4}-?\d{3,4}$/;
+// 携帯・IP電話など 0X0 で始まる番号（X は 5〜9）は 11 桁、それ以外は 10 桁
+const PHONE_REGEX =
+  /^(?:0-?[5-9]-?0(?:-?\d){8}|(?!0-?[5-9]-?0)0(?:-?\d){9})$/;
+
+const PHONE_SEPARATORS = /[\s()\-‐‑–—―−ー]+/g;
+
+/** "０９０（１２３４）５６７８" → "090-1234-5678" */
+function normalizePhone(phone: string): string {
+  return phone
+    .normalize("NFKC")
+    .replace(PHONE_SEPARATORS, "-")
+    .replace(/^-|-$/g, "");
+}
+
+export function normalizeCustomer(info: CustomerInfo): CustomerInfo {
+  return {
+    name: info.name.trim(),
+    phone: normalizePhone(info.phone),
+    note: info.note.trim(),
+  };
+}
 
 export const customerSchema = z.object({
   name: z
@@ -18,7 +38,7 @@ export const customerSchema = z.object({
 });
 
 export function validateCustomer(info: CustomerInfo): CustomerErrors {
-  const result = customerSchema.safeParse(info);
+  const result = customerSchema.safeParse(normalizeCustomer(info));
 
   if (result.success) {
     return {};

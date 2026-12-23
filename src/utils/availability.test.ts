@@ -8,6 +8,8 @@ import {
 } from "./availability";
 import { DEFAULT_BUSINESS_HOURS } from "../constants/schedule";
 
+const NOW = new Date(2026, 1, 1, 9, 0);
+
 describe("timeToMinutes", () => {
   it("converts HH:mm to minutes from midnight", () => {
     expect(timeToMinutes("00:00")).toBe(0);
@@ -128,7 +130,8 @@ describe("getAvailableSlots", () => {
       [],
       [],
       businessHours,
-      specialDates
+      specialDates,
+      NOW
     );
     expect(slots).toEqual([]);
   });
@@ -140,7 +143,8 @@ describe("getAvailableSlots", () => {
       [],
       [],
       businessHours,
-      specialDates
+      specialDates,
+      NOW
     );
     expect(slots).toEqual([]);
   });
@@ -162,7 +166,8 @@ describe("getAvailableSlots", () => {
       [],
       blockedSlots,
       businessHours,
-      specialDates
+      specialDates,
+      NOW
     );
     expect(slots).not.toContain("12:30");
     expect(slots).not.toContain("13:00");
@@ -193,7 +198,8 @@ describe("getAvailableSlots", () => {
       bookings,
       [],
       businessHours,
-      specialDates
+      specialDates,
+      NOW
     );
     expect(slots).not.toContain("10:30");
     expect(slots).not.toContain("11:00");
@@ -219,7 +225,8 @@ describe("getAvailableSlots", () => {
       [],
       blockedSlots,
       businessHours,
-      specialDates
+      specialDates,
+      NOW
     );
     expect(slots).toEqual([]);
   });
@@ -246,12 +253,37 @@ describe("getAvailableSlots", () => {
       bookings,
       [],
       businessHours,
-      specialDates
+      specialDates,
+      NOW
     );
     expect(slots).not.toContain("10:30");
     expect(slots).not.toContain("11:00");
     expect(slots).not.toContain("12:00");
     expect(slots).toContain("12:30");
+  });
+});
+
+describe("minimum advance time", () => {
+  const slotsAt = (now: Date) =>
+    getAvailableSlots("2026-02-23", 60, [], [], DEFAULT_BUSINESS_HOURS, [], now);
+
+  it("offers same-day slots starting 4 hours ahead or later", () => {
+    const slots = slotsAt(new Date(2026, 1, 23, 12, 0));
+    expect(slots).not.toContain("10:00");
+    expect(slots).not.toContain("15:30");
+    expect(slots[0]).toBe("16:00");
+  });
+
+  it("offers nothing once the last slot is within 4 hours", () => {
+    expect(slotsAt(new Date(2026, 1, 23, 17, 0))).toEqual([]);
+  });
+
+  it("offers nothing for a past date", () => {
+    expect(slotsAt(new Date(2026, 1, 24, 0, 0))).toEqual([]);
+  });
+
+  it("does not restrict the next day", () => {
+    expect(slotsAt(new Date(2026, 1, 22, 20, 0))[0]).toBe("10:00");
   });
 });
 
@@ -261,19 +293,19 @@ describe("hasAnySlot", () => {
 
   it("returns true when slots exist", () => {
     expect(
-      hasAnySlot("2026-02-23", 60, [], [], businessHours, specialDates)
+      hasAnySlot("2026-02-23", 60, [], [], businessHours, specialDates, NOW)
     ).toBe(true);
   });
 
   it("returns false for closed day", () => {
     expect(
-      hasAnySlot("2026-02-24", 60, [], [], businessHours, specialDates)
+      hasAnySlot("2026-02-24", 60, [], [], businessHours, specialDates, NOW)
     ).toBe(false);
   });
 
   it("returns false when totalDuration is 0", () => {
     expect(
-      hasAnySlot("2026-02-23", 0, [], [], businessHours, specialDates)
+      hasAnySlot("2026-02-23", 0, [], [], businessHours, specialDates, NOW)
     ).toBe(false);
   });
 
@@ -295,7 +327,8 @@ describe("hasAnySlot", () => {
         [],
         blockedSlots,
         businessHours,
-        specialDates
+        specialDates,
+        NOW
       )
     ).toBe(false);
   });
