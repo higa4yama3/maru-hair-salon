@@ -3,6 +3,9 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import App from "./App";
 
+// The full booking takes about 4s locally; the default 5s limit is too tight for CI
+jest.setTimeout(30_000);
+
 const scrolledTo: string[] = [];
 
 beforeEach(() => {

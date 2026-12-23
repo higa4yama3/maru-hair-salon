@@ -79,9 +79,9 @@ The slot calculation engine in `src/utils/availability.ts` determines bookable t
 
 Every push to `main` triggers a GitHub Actions pipeline:
 
-**Lint** (zero-warning policy) → **Type Check** (`tsc --noEmit`) → **Build** → **Deploy** to GitHub Pages
+**Lint** (zero-warning policy) → **Type Check** (`tsc --noEmit`) → **Test** (Jest) → **Build** → **Deploy** to GitHub Pages
 
-The pipeline fails on any lint warning or type error.
+The pipeline stops on any lint warning, type error, or failing test, so nothing is deployed.
 
 ## Development
 

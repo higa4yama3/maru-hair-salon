@@ -52,4 +52,4 @@ All booking state lives in `App.tsx` and is passed down via props. No Context AP
 
 ### CI/CD
 
-GitHub Actions (`.github/workflows/deploy.yml`) runs lint → type-check → build → deploy to GitHub Pages on every push to `main`. Pipeline fails on any lint warning.
+GitHub Actions (`.github/workflows/deploy.yml`) runs lint → type-check → test → build → deploy to GitHub Pages on every push to `main`. Pipeline fails on any lint warning or failing test.
