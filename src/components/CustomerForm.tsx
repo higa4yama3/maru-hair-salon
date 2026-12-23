@@ -1,6 +1,5 @@
 import { memo, useCallback } from "react";
 import { CustomerInfo, CustomerErrors } from "../types";
-import { useInView } from "../hooks/useInView";
 
 interface CustomerFormProps {
   readonly info: CustomerInfo;
@@ -13,8 +12,6 @@ export const CustomerForm = memo(function CustomerForm({
   errors,
   onChange,
 }: CustomerFormProps) {
-  const { ref, isInView } = useInView();
-
   const handleNameChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) =>
       onChange({ ...info, name: e.target.value }),
@@ -34,47 +31,11 @@ export const CustomerForm = memo(function CustomerForm({
   );
 
   return (
-    <section
-      ref={ref}
-      id="customer"
-      className={`section-pad section-alt-bg ${isInView ? "reveal visible" : "reveal"}`}
-      style={{
-        maxWidth: 600,
-        position: "relative",
-        overflow: "hidden",
-      }}
-      aria-labelledby="customer-heading"
-    >
-      <div className="section-bg-number" aria-hidden="true">03</div>
-
-      <div
-        className="mono"
-        style={{ fontSize: 11, letterSpacing: "0.3em", color: "var(--gold)" }}
-        aria-hidden="true"
-      >
-        03
+    <section id="customer" aria-labelledby="customer-heading">
+      <div className="side-head">
+        <h2 id="customer-heading">お名前と連絡先</h2>
       </div>
-      <h2
-        id="customer-heading"
-        className="serif"
-        style={{
-          fontSize: 36,
-          fontWeight: 300,
-          color: "var(--wood-dark)",
-          marginTop: 8,
-          letterSpacing: "0.08em",
-        }}
-      >
-        Info
-      </h2>
-      <div className="section-accent-line" aria-hidden="true" />
-      <p style={{ fontSize: 14, color: "var(--wood-light)", marginTop: 16 }}>
-        お名前と連絡先だけでOK
-      </p>
-
-      <div
-        style={{ marginTop: 40, display: "flex", flexDirection: "column", gap: 32 }}
-      >
+      <div className="fields">
         <div>
           <label className="input-label" htmlFor="customer-name">
             お名前
@@ -83,7 +44,7 @@ export const CustomerForm = memo(function CustomerForm({
             id="customer-name"
             name="name"
             className={`input-field ${errors.name ? "has-error" : ""}`}
-            placeholder="山田 太郎…"
+            placeholder="山田 太郎"
             value={info.name}
             onChange={handleNameChange}
             autoComplete="name"
@@ -104,7 +65,7 @@ export const CustomerForm = memo(function CustomerForm({
             name="tel"
             className={`input-field ${errors.phone ? "has-error" : ""}`}
             type="tel"
-            placeholder="090-1234-5678…"
+            placeholder="090-1234-5678"
             value={info.phone}
             onChange={handlePhoneChange}
             autoComplete="tel"
@@ -123,7 +84,7 @@ export const CustomerForm = memo(function CustomerForm({
             id="customer-note"
             name="note"
             className="input-field"
-            placeholder="初めてです / 前回と同じ感じで etc."
+            placeholder="初めてです、前回と同じ感じで など"
             value={info.note}
             onChange={handleNoteChange}
             autoComplete="off"

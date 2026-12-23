@@ -1,9 +1,11 @@
-import { memo, useCallback, useEffect, useMemo } from "react";
+import { memo, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useDialogFocus } from "../hooks/useDialogFocus";
 import { BookingData } from "../types";
+import { BALD, HAIRSTYLES } from "../constants/hairstyles";
 import { timeToMinutes, minutesToTime } from "../utils/availability";
 import { formatDateLabel } from "../utils/formatDate";
+import { HairFace } from "./HairFace";
 
 interface ConfirmModalProps {
   readonly data: BookingData;
@@ -16,15 +18,10 @@ export const ConfirmModal = memo(function ConfirmModal({
   onClose,
   onConfirm,
 }: ConfirmModalProps) {
-  const totalPrice = data.menuItems.reduce((s, m) => s + m.price, 0);
-  const totalDuration = useMemo(
-    () => data.menuItems.reduce((s, m) => s + m.duration, 0),
-    [data.menuItems]
-  );
-  const endTime = useMemo(() => {
-    if (!data.time) return null;
-    return minutesToTime(timeToMinutes(data.time) + totalDuration);
-  }, [data.time, totalDuration]);
+  const { menuItems, date, time, customer } = data;
+  const totalPrice = menuItems.reduce((s, m) => s + m.price, 0);
+  const totalDuration = menuItems.reduce((s, m) => s + m.duration, 0);
+  const endTime = time ? minutesToTime(timeToMinutes(time) + totalDuration) : null;
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -61,182 +58,57 @@ export const ConfirmModal = memo(function ConfirmModal({
         exit={{ opacity: 0, y: 10 }}
         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
       >
-        <button
-          onClick={onClose}
-          style={{
-            position: "absolute",
-            top: 20,
-            right: 24,
-            background: "none",
-            border: "none",
-            fontSize: 20,
-            cursor: "pointer",
-            color: "var(--warm-gray)",
-            transition: "color 0.2s ease",
-            width: 32,
-            height: 32,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            borderRadius: "50%",
-          }}
-          aria-label="閉じる"
-        >
+        <button type="button" className="modal-close" onClick={onClose} aria-label="閉じる">
           ×
         </button>
-
-        <div
-          className="mono"
-          style={{ fontSize: 11, letterSpacing: "0.3em", color: "var(--gold)" }}
-        >
-          CONFIRM
+        <div className="modal-faces" aria-hidden="true">
+          {menuItems.map((m) => (
+            <HairFace key={m.id} hairstyle={HAIRSTYLES[m.id] ?? BALD} />
+          ))}
         </div>
-        <h3
-          id="confirm-title"
-          className="serif"
-          style={{
-            fontSize: 28,
-            fontWeight: 300,
-            color: "var(--wood-dark)",
-            marginTop: 8,
-          }}
-        >
+        <h2 id="confirm-title" className="display">
           ご予約内容
-        </h3>
+        </h2>
 
-        {/* Decorative line */}
-        <div
-          style={{
-            width: 32,
-            height: 1,
-            background: "var(--gold)",
-            marginTop: 16,
-            marginBottom: 28,
-          }}
-          aria-hidden="true"
-        />
-
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 20,
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              borderBottom: "1px solid var(--cream-dark)",
-              paddingBottom: 12,
-            }}
-          >
-            <span style={{ fontSize: 12, color: "var(--warm-gray)" }}>日時</span>
-            <span style={{ fontSize: 14, fontVariantNumeric: "tabular-nums" }}>
-              {data.date ? formatDateLabel(data.date) : ""}{" "}
-              {data.time}
+        <dl className="summary">
+          <div>
+            <dt>日時</dt>
+            <dd>
+              {date ? formatDateLabel(date) : ""} {time}
               {endTime ? `〜${endTime}` : ""}
-            </span>
+            </dd>
           </div>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              borderBottom: "1px solid var(--cream-dark)",
-              paddingBottom: 12,
-            }}
-          >
-            <span style={{ fontSize: 12, color: "var(--warm-gray)" }}>
-              所要時間
-            </span>
-            <span className="mono" style={{ fontSize: 14 }}>
-              合計 {totalDuration} 分
-            </span>
+          {menuItems.map((m) => (
+            <div key={m.id}>
+              <dt>{m.name}</dt>
+              <dd>¥{m.price.toLocaleString()}</dd>
+            </div>
+          ))}
+          <div className="summary-total">
+            <dt>
+              合計<span>{totalDuration}分</span>
+            </dt>
+            <dd className="display">¥{totalPrice.toLocaleString()}</dd>
           </div>
-          <div
-            style={{
-              borderBottom: "1px solid var(--cream-dark)",
-              paddingBottom: 12,
-            }}
-          >
-            <span style={{ fontSize: 12, color: "var(--warm-gray)" }}>メニュー</span>
-            {data.menuItems.map((m) => (
-              <div
-                key={m.id}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  marginTop: 8,
-                }}
-              >
-                <span style={{ fontSize: 14 }}>{m.name}</span>
-                <span className="mono" style={{ fontSize: 14 }}>
-                  ¥{m.price.toLocaleString()}
-                </span>
-              </div>
-            ))}
+          <div>
+            <dt>お名前</dt>
+            <dd>{customer.name}</dd>
           </div>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              paddingTop: 4,
-              paddingBottom: 16,
-              borderBottom: "1px solid var(--cream-dark)",
-            }}
-          >
-            <span style={{ fontSize: 14, fontWeight: 500 }}>合計</span>
-            <span
-              className="mono"
-              style={{
-                fontSize: 20,
-                fontWeight: 400,
-                color: "var(--wood-dark)",
-              }}
-            >
-              ¥{totalPrice.toLocaleString()}
-            </span>
+          <div>
+            <dt>電話番号</dt>
+            <dd>{customer.phone}</dd>
           </div>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              borderBottom: "1px solid var(--cream-dark)",
-              paddingBottom: 12,
-            }}
-          >
-            <span style={{ fontSize: 12, color: "var(--warm-gray)" }}>お名前</span>
-            <span style={{ fontSize: 14 }}>{data.customer.name}</span>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-            }}
-          >
-            <span style={{ fontSize: 12, color: "var(--warm-gray)" }}>電話番号</span>
-            <span className="mono" style={{ fontSize: 14 }}>
-              {data.customer.phone}
-            </span>
-          </div>
-          {data.customer.note && (
-            <div>
-              <span style={{ fontSize: 12, color: "var(--warm-gray)" }}>備考</span>
-              <p style={{ fontSize: 14, marginTop: 4, lineHeight: 1.7 }}>
-                {data.customer.note}
-              </p>
+          {customer.note && (
+            <div className="summary-note">
+              <dt>備考</dt>
+              <dd>{customer.note}</dd>
             </div>
           )}
-        </div>
+        </dl>
 
-        <motion.button
-          className="btn-primary"
-          onClick={onConfirm}
-          style={{ width: "100%", marginTop: 36, borderRadius: 0 }}
-          whileTap={{ scale: 0.97 }}
-        >
+        <button type="button" className="btn-primary btn-wide" onClick={onConfirm}>
           予約を確定する
-        </motion.button>
+        </button>
       </motion.div>
     </motion.div>
   );

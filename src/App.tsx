@@ -21,12 +21,11 @@ import { useScrolled } from "./hooks/useScrolled";
 import { GlobalStyle } from "./components/GlobalStyle";
 import { Nav } from "./components/Nav";
 import { Hero } from "./components/Hero";
-import { StylistSection } from "./components/StylistSection";
 import { MenuSection } from "./components/MenuSection";
 import { CalendarSection } from "./components/CalendarSection";
+import { SlotSection } from "./components/SlotSection";
 import { CustomerForm } from "./components/CustomerForm";
 import { ConfirmBar } from "./components/ConfirmBar";
-import { PhoneBanner } from "./components/PhoneBanner";
 import { Footer } from "./components/Footer";
 import { ConfirmModal } from "./components/ConfirmModal";
 import { CompletedModal } from "./components/CompletedModal";
@@ -43,7 +42,6 @@ export default function App() {
   const [customerErrors, setCustomerErrors] = useState<CustomerErrors>({});
   const [showConfirm, setShowConfirm] = useState(false);
   const [showCompleted, setShowCompleted] = useState(false);
-  const [currentView, setCurrentView] = useState("home");
 
   const [bookings, setBookings] = useState<readonly Booking[]>(() =>
     getDemoBookings()
@@ -71,7 +69,6 @@ export default function App() {
     (target: string) => {
       // No date is selectable until a menu is chosen, so booking starts there
       const view = target === "reserve" && !hasMenu ? "menu" : target;
-      setCurrentView(view);
       if (view === "home") {
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
@@ -159,45 +156,42 @@ export default function App() {
         予約メニューへスキップ
       </a>
       <header>
-        <Nav scrolled={scrolled} onNavigate={navigate} currentView={currentView} />
+        <Nav scrolled={scrolled} onNavigate={navigate} />
       </header>
 
       <main>
         <Hero onReserve={() => navigate("reserve")} />
-        <PhoneBanner />
-
-        <StylistSection />
-
-        <div className="section-divider" aria-hidden="true">
-          <div className="divider-dot" />
-        </div>
 
         <MenuSection selectedItems={menuItems} onToggle={toggleMenu} />
 
-        <div className="section-divider" aria-hidden="true">
-          <div className="divider-dot" />
+        <div className="booking">
+          <div className="wrap booking-inner">
+            <CalendarSection
+              selectedDate={selectedDate}
+              onSelectDate={handleDateSelect}
+              bookings={bookings}
+              blockedSlots={blockedSlots}
+              totalDuration={totalDuration}
+              businessHours={DEFAULT_BUSINESS_HOURS}
+            />
+            <div className="booking-side">
+              <SlotSection
+                selectedDate={selectedDate}
+                selectedTime={selectedTime}
+                onSelectTime={setSelectedTime}
+                bookings={bookings}
+                blockedSlots={blockedSlots}
+                totalDuration={totalDuration}
+                businessHours={DEFAULT_BUSINESS_HOURS}
+              />
+              <CustomerForm
+                info={customer}
+                errors={customerErrors}
+                onChange={handleCustomerChange}
+              />
+            </div>
+          </div>
         </div>
-
-        <CalendarSection
-          selectedDate={selectedDate}
-          onSelectDate={handleDateSelect}
-          selectedTime={selectedTime}
-          onSelectTime={setSelectedTime}
-          bookings={bookings}
-          blockedSlots={blockedSlots}
-          totalDuration={totalDuration}
-          businessHours={DEFAULT_BUSINESS_HOURS}
-        />
-
-        <div className="section-divider" aria-hidden="true">
-          <div className="divider-dot" />
-        </div>
-
-        <CustomerForm
-          info={customer}
-          errors={customerErrors}
-          onChange={handleCustomerChange}
-        />
       </main>
 
       <ConfirmBar

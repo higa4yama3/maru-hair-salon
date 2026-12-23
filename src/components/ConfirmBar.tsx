@@ -1,6 +1,9 @@
 import { memo, useEffect, useMemo, useRef } from "react";
 import { MenuItem, CustomerInfo } from "../types";
+import { BALD, HAIRSTYLES } from "../constants/hairstyles";
+import { formatDateLabel } from "../utils/formatDate";
 import { getCurrentStep, isStepDone } from "../utils/stepStatus";
+import { HairFace } from "./HairFace";
 
 interface ConfirmBarProps {
   readonly menuItems: readonly MenuItem[];
@@ -48,61 +51,42 @@ export const ConfirmBar = memo(function ConfirmBar({
     };
   }, []);
 
+  const lastItem = menuItems[menuItems.length - 1];
+  const doneStyle = (lastItem && HAIRSTYLES[lastItem.id]) ?? HAIRSTYLES[1];
+
   return (
     <div ref={barRef} className="confirm-bar" role="region" aria-label="予約ステータス">
-      <div
-        style={{
-          maxWidth: 1100,
-          margin: "0 auto",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 12,
-          flexWrap: "wrap",
-        }}
-      >
-        <div style={{ display: "flex", gap: 12, alignItems: "center", minWidth: 0 }}>
+      <div className="wrap confirm-inner">
+        {/* Each finished step grows the hair of the chosen menu */}
+        <div className="step-faces" aria-hidden="true">
           {STEPS.map((step) => {
             const done = isStepDone(step, menuItems, selectedDate, selectedTime, customer);
-            const isActive = step === currentStep;
-
-            const classNames = [
-              "step-dot",
-              done && "done",
-              isActive && "active",
-            ]
-              .filter(Boolean)
-              .join(" ");
-
-            return <div key={step} className={classNames} aria-hidden="true" />;
+            return <HairFace key={step} hairstyle={done ? doneStyle : BALD} />;
           })}
-          <span className="sr-only">ステップ {currentStep}/3</span>
-          <span
-            className="mono"
-            style={{
-              fontSize: 11,
-              color: "var(--warm-gray)",
-              marginLeft: 8,
-              whiteSpace: "nowrap",
-            }}
-            aria-live="polite"
-          >
-            {menuItems.length > 0
-              ? `¥${totalPrice.toLocaleString()}`
-              : "メニューを選択してください"}
-          </span>
         </div>
+        <span className="sr-only">ステップ {currentStep}/3</span>
+        <div className="confirm-text" aria-live="polite">
+          <p className="confirm-menu">
+            {menuItems.length > 0
+              ? menuItems.map((m) => m.name).join("、")
+              : "メニューを選んでください"}
+          </p>
+          {menuItems.length > 0 && (
+            <p className="confirm-when">
+              {selectedDate && selectedTime
+                ? `${formatDateLabel(selectedDate)} ${selectedTime}`
+                : "日時を選んでください"}
+            </p>
+          )}
+        </div>
+        {menuItems.length > 0 && (
+          <p className="display confirm-price">¥{totalPrice.toLocaleString()}</p>
+        )}
         <button
+          type="button"
           className="btn-primary"
           disabled={!canConfirm}
           onClick={onConfirm}
-          style={{
-            borderRadius: 0,
-            padding: "12px 24px",
-            fontSize: 13,
-            whiteSpace: "nowrap",
-            flexShrink: 0,
-          }}
         >
           予約内容を確認
         </button>

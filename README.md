@@ -48,15 +48,15 @@ A sticky confirmation bar at the bottom tracks progress across steps, shows the 
 
 **Performance** — components are wrapped with `React.memo()` and callbacks with `useCallback` to minimize unnecessary re-renders.
 
-**Styling** is centralized in a single `GlobalStyle` component using 25+ CSS custom properties, keyframe animations, and responsive breakpoints at 768px and 480px.
+**Styling** is centralized in a single `GlobalStyle` component using CSS custom properties, keyframe animations, and responsive breakpoints at 900px and 720px.
 
 ### Project Structure
 
 ```
 src/
-├── components/       # 13 React components (Hero, Nav, MenuSection, CalendarSection, etc.)
-├── constants/        # Static data (menu items, demo bookings, schedule config, stylists)
-├── hooks/            # Custom hooks (useInView, useScrolled)
+├── components/       # React components (Hero, HairFace, MenuSection, CalendarSection, SlotSection, etc.)
+├── constants/        # Static data (menu items, hairstyles, demo bookings, schedule config, stylists)
+├── hooks/            # Custom hooks (useDialogFocus, useScrolled)
 ├── types/            # TypeScript type definitions (all readonly)
 ├── utils/            # Business logic (availability calculation, validation, step status)
 ├── App.tsx           # Root component and state orchestration

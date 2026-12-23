@@ -39,7 +39,8 @@ All booking state lives in `App.tsx` and is passed down via props. No Context AP
 
 - All types in `src/types/index.ts` use `readonly` modifiers for immutability
 - Components are wrapped with `React.memo()` and callbacks with `useCallback` throughout
-- Styling is entirely centralized in `src/components/GlobalStyle.tsx` (~715 lines) — a single CSS-in-JS component with 25 CSS custom properties, keyframe animations, and responsive breakpoints at 768px/480px
+- Styling is entirely centralized in `src/components/GlobalStyle.tsx` — a single CSS-in-JS component with CSS custom properties, keyframe animations, and responsive breakpoints at 900px/720px
+- The circle (○ = maru) is a face: `HairFace` draws the hair defined per menu id in `src/constants/hairstyles.ts`. Add an entry there when adding a menu item
 - UI text is in Japanese throughout
 
 ### Data

@@ -1,4 +1,4 @@
-import type { BusinessHours } from "../types";
+import type { BusinessHours, SpecialDate } from "../types";
 
 export const DEFAULT_BUSINESS_HOURS: readonly BusinessHours[] = [
   { dayOfWeek: 0, startTime: "10:00", endTime: "16:00", isHoliday: false },
@@ -14,3 +14,6 @@ export const SLOT_INTERVAL_MINUTES = 30;
 export const BUFFER_MINUTES = 15;
 export const MAX_ADVANCE_MONTHS = 5;
 export const MIN_ADVANCE_HOURS = 4;
+
+/** One-off closures and changed hours; these take priority over the weekly hours */
+export const SPECIAL_DATES: readonly SpecialDate[] = [];

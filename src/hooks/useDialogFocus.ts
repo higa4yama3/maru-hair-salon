@@ -47,7 +47,8 @@ export function useDialogFocus<T extends HTMLElement>() {
         document.contains(opener) &&
         !opener.hasAttribute("disabled")
       ) {
-        opener.focus();
+        // The opener sits in the sticky bar; a plain focus() would scroll the page
+        opener.focus({ preventScroll: true });
       }
     };
   }, []);

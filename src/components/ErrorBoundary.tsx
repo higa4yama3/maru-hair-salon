@@ -1,4 +1,7 @@
 import { Component, ErrorInfo, ReactNode } from "react";
+import { BALD } from "../constants/hairstyles";
+import { GlobalStyle } from "./GlobalStyle";
+import { HairFace } from "./HairFace";
 
 interface ErrorBoundaryProps {
   readonly children: ReactNode;
@@ -26,59 +29,21 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   render(): ReactNode {
     if (this.state.hasError) {
       return (
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            minHeight: "100vh",
-            fontFamily: "'Zen Kaku Gothic New', sans-serif",
-            color: "#33291E",
-            padding: 40,
-            textAlign: "center",
-          }}
-        >
-          <div
-            style={{
-              fontSize: 48,
-              marginBottom: 24,
-              fontFamily: "'Cormorant Garamond', serif",
-              fontWeight: 300,
-              color: "#C4A055",
-            }}
-          >
-            ○
+        <div className="error-page">
+          <GlobalStyle />
+          <div className="error-face">
+            <HairFace hairstyle={BALD} />
           </div>
-          <h2
-            style={{
-              fontSize: 24,
-              fontWeight: 300,
-              fontFamily: "'Cormorant Garamond', serif",
-              letterSpacing: "0.08em",
-            }}
-          >
-            エラーが発生しました
-          </h2>
-          <p
-            style={{
-              fontSize: 14,
-              color: "#A89070",
-              marginTop: 16,
-              lineHeight: 1.8,
-            }}
-          >
+          <h1 className="display">エラーが発生しました</h1>
+          <p>
             申し訳ありません。予期しないエラーが発生しました。
             <br />
             ページを再読み込みしてお試しください。
           </p>
           <button
-            onClick={() => window.location.reload()}
+            type="button"
             className="btn-primary"
-            style={{
-              marginTop: 32,
-              borderRadius: 0,
-            }}
+            onClick={() => window.location.reload()}
           >
             再読み込み
           </button>

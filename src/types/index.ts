@@ -4,7 +4,6 @@ export interface Stylist {
   readonly role: string;
   readonly bio: string;
   readonly specialties: readonly string[];
-  readonly avatar: string;
   readonly years: number;
 }
 

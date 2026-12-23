@@ -7,7 +7,6 @@ export const STYLISTS: readonly Stylist[] = [
     role: "オーナー / スタイリスト",
     bio: "髭と長髪がトレードマーク。NYで修行後、地元に戻りマルを開業。自然体でかっこいいスタイルが得意。",
     specialties: ["メンズカット", "ゆるいふわスタイル", "パーマ"],
-    avatar: "🧔",
     years: 15,
   },
 ];
