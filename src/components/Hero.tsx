@@ -1,5 +1,10 @@
 import { memo } from "react";
+import { DEFAULT_BUSINESS_HOURS } from "../constants/schedule";
+import { formatBusinessHours } from "../utils/businessHours";
 import { OwnerPortrait } from "./OwnerPortrait";
+
+// Calls are taken during business hours, so both come from the same schedule
+const PHONE_HOURS = formatBusinessHours(DEFAULT_BUSINESS_HOURS);
 
 interface HeroProps {
   readonly onReserve: () => void;
@@ -20,10 +25,17 @@ export const Hero = memo(function Hero({ onReserve }: HeroProps) {
             <button type="button" className="btn-round" onClick={onReserve}>
               予約する
             </button>
-            <a className="hero-tel" href="tel:0120-000-000">
-              <span>電話予約 10:00–19:00（火曜除く）</span>
-              <span className="display">0120-000-000</span>
-            </a>
+            <div className="hero-tel">
+              <a href="tel:0120-000-000">
+                <span>電話予約</span>
+                <span className="display">0120-000-000</span>
+              </a>
+              <ul aria-label="電話の受付時間">
+                {PHONE_HOURS.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
         <OwnerPortrait />

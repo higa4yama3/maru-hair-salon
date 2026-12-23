@@ -193,9 +193,20 @@ export const GlobalStyle = memo(function GlobalStyle() {
       gap: 16px 24px;
       margin-top: 32px;
     }
-    .hero-tel { text-decoration: none; padding: 8px 0; }
-    .hero-tel span { display: block; font-size: 14px; font-weight: 700; }
+    .hero-tel { font-size: 14px; font-weight: 700; }
+    .hero-tel a { display: block; text-decoration: none; }
+    .hero-tel span { display: block; }
     .hero-tel .display { font-size: 24px; font-weight: 400; }
+    .hero-tel ul {
+      display: grid;
+      grid-template-columns: auto auto;
+      justify-content: start;
+      gap: 0 16px;
+      margin-top: 6px;
+      list-style: none;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
     .hero .portrait {
       align-self: end;
       /* Grows into the right-hand page margin on wide screens */
