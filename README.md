@@ -75,6 +75,10 @@ The slot calculation engine in `src/utils/availability.ts` determines bookable t
 6. Filter out slots starting less than 4 hours from now
 7. Return remaining available slots
 
+**Example.** A cut (60 min) and color (90 min) need 150 minutes in a row. Take a day open 10:00–20:00 with lunch at 13:00–14:00 and one booking at 15:00–16:15. Both together can start at 10:00, 10:30, 16:30, 17:00 or 17:30. A cut alone has 11 start times.
+
+The calendar only lets you press days your services fit, so you never pick a day and then find it full.
+
 ## CI/CD
 
 Every push to `main` triggers a GitHub Actions pipeline:
